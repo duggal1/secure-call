@@ -325,10 +325,10 @@ export default function RoomPage() {
         <div className="pt-8 pb-7 flex items-center justify-between w-full border-b border-stone-100 max-w-4xl mx-auto">
           <div>
             <p className="text-[11px] font-light tracking-[0.18em] uppercase text-stone-500">
-              Privacall
+              Maria
             </p>
             <p className="text-[12px] font-light text-stone-600 mt-1 tabular-nums">
-              {roomId ? `${roomId.slice(0, 8)}...` : "No room"}
+              {roomId ? `Room • ${roomId.slice(0, 8)}...` : "No conversation"}
             </p>
           </div>
 
@@ -344,7 +344,7 @@ export default function RoomPage() {
             {/* Remote visualizer */}
             <div className="flex flex-col items-center gap-4 w-full max-w-3xl">
               <p className="text-[11px] font-light tracking-[0.18em] uppercase text-stone-500">
-                Them
+                Your friend
               </p>
               <div className="w-full h-24 flex items-center justify-center">
                 <BarVisualizer
@@ -385,15 +385,15 @@ export default function RoomPage() {
             <div className="text-center">
               <p className="text-[17px] font-normal text-stone-900">
                 {uiState === "loading"
-                  ? "Connecting to room"
+                  ? "Getting things ready..."
                   : uiState === "connecting"
-                  ? "Setting up call"
-                  : "Waiting for the other person"}
+                  ? "Setting up your connection"
+                  : "Waiting for your friend to join"}
               </p>
               <p className="text-[13px] font-normal text-stone-600 mt-2.5">
                 {uiState === "waiting-peer"
-                  ? "Share the link below to invite them"
-                  : "This only takes a moment"}
+                  ? "Share the link below to invite them—no sign-up needed"
+                  : "Just a moment while we connect you"}
               </p>
             </div>
 
@@ -414,7 +414,7 @@ export default function RoomPage() {
           <div className="flex flex-col items-center gap-7 w-full max-w-sm">
             <div className="text-center">
               <p className="text-[17px] font-normal text-stone-900">
-                Call ended
+                Conversation ended
               </p>
               <p className="text-[14px] font-light text-stone-600 mt-2 tabular-nums">
                 {formatDuration(elapsed)}
@@ -424,7 +424,7 @@ export default function RoomPage() {
               onClick={() => router.push("/")}
               className="w-full h-12 rounded-lg bg-stone-900 text-white text-[14px] font-normal transition-colors duration-200 hover:bg-stone-800 active:bg-stone-950 cursor-pointer"
             >
-              Back to home
+              Start a new conversation
             </button>
           </div>
         )}
@@ -433,16 +433,16 @@ export default function RoomPage() {
         {uiState === "room-full" && (
           <div className="flex flex-col items-center gap-7 w-full max-w-sm text-center">
             <p className="text-[17px] font-normal text-stone-900">
-              Room is full
+              This room is full
             </p>
             <p className="text-[13px] font-normal text-stone-600">
-              This call already has two participants.
+              There are already two people enjoying a conversation here.
             </p>
             <button
               onClick={() => router.push("/")}
               className="w-full h-12 rounded-lg bg-stone-900 text-white text-[14px] font-normal transition-colors duration-200 hover:bg-stone-800 active:bg-stone-950 cursor-pointer"
             >
-              Go home
+              Start a new conversation
             </button>
           </div>
         )}
@@ -451,16 +451,16 @@ export default function RoomPage() {
         {uiState === "error" && (
           <div className="flex flex-col items-center gap-7 w-full max-w-sm text-center">
             <p className="text-[17px] font-normal text-stone-900">
-              Connection lost
+              Connection interrupted
             </p>
             <p className="text-[13px] font-normal text-stone-600">
-              Check your internet and try again.
+              Let's try reconnecting—check your internet connection and give it another go.
             </p>
             <button
               onClick={() => window.location.reload()}
               className="w-full h-12 rounded-lg border border-stone-100 bg-white text-[14px] font-normal text-stone-800 transition-colors duration-200 hover:bg-stone-50 active:bg-stone-100 cursor-pointer"
             >
-              Retry
+              Try again
             </button>
           </div>
         )}
@@ -485,7 +485,7 @@ export default function RoomPage() {
                     : "active:bg-stone-100",
                 ].join(" ")}
               >
-                {isMuted ? "Unmute" : "Mute"}
+                {isMuted ? "Unmute" : "Mute mic"}
               </button>
 
               {/* Copy link (in-call) */}
@@ -495,7 +495,7 @@ export default function RoomPage() {
                   disabled={!roomId}
                   className="flex-1 h-12 rounded-lg border border-stone-100 bg-white text-[14px] font-normal text-stone-700 transition-colors duration-200 hover:bg-stone-50 active:bg-stone-100 cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
                 >
-                  {copied ? "Copied" : "Share link"}
+                  {copied ? "Link copied" : "Share with friend"}
                 </button>
               )}
 
@@ -504,7 +504,7 @@ export default function RoomPage() {
                 onClick={endCall}
                 className="flex-1 h-12 rounded-lg bg-stone-900 text-white text-[14px] font-normal transition-colors duration-200 hover:bg-stone-800 active:bg-stone-950 cursor-pointer"
               >
-                End
+                End call
               </button>
             </div>
           </div>
@@ -518,13 +518,13 @@ export default function RoomPage() {
 
 function StatusPill({ uiState, elapsed }: { uiState: UIState; elapsed: number }) {
   const config: Record<UIState, { dot: string; label: string }> = {
-    loading: { dot: "bg-stone-400 animate-pulse", label: "Connecting" },
-    "waiting-peer": { dot: "bg-stone-500 animate-pulse", label: "Waiting" },
-    connecting: { dot: "bg-stone-500 animate-pulse", label: "Setting up" },
+    loading: { dot: "bg-stone-400 animate-pulse", label: "Getting ready..." },
+    "waiting-peer": { dot: "bg-stone-500 animate-pulse", label: "Waiting for friend" },
+    connecting: { dot: "bg-stone-500 animate-pulse", label: "Connecting..." },
     connected: { dot: "bg-stone-700", label: formatDuration(elapsed) },
     ended: { dot: "bg-stone-400", label: "Ended" },
     "room-full": { dot: "bg-stone-700", label: "Full" },
-    error: { dot: "bg-stone-700", label: "Error" },
+    error: { dot: "bg-stone-700", label: "Connection issue" },
   };
 
   const { dot, label } = config[uiState];

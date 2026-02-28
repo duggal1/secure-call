@@ -43,13 +43,13 @@ export default function HomePage() {
       <header className="px-6 pt-safe-top pb-0 sm:px-8">
         <div className="pt-10 pb-8 border-b border-stone-100 max-w-4xl mx-auto w-full">
           <p className="text-[11px] font-light tracking-[0.18em] uppercase text-stone-500 mb-2">
-            Privacall
+            Maria
           </p>
           <h1 className="text-[22px] font-light tracking-tight text-stone-900">
-            Private audio calls
+            A warm place to connect
           </h1>
           <p className="text-[14px] font-normal text-stone-600 mt-2">
-            No accounts. No servers. Just you and them.
+            Simple, private conversations—just you and the people who matter.
           </p>
         </div>
       </header>
@@ -61,11 +61,11 @@ export default function HomePage() {
           onClick={handleCreate}
           className="w-full h-14 rounded-lg bg-stone-900 text-white text-[14px] font-normal transition-colors duration-200 hover:bg-stone-800 active:bg-stone-950 cursor-pointer"
         >
-          {copied ? "Link copied, joining room" : "Create a room"}
+          {copied ? "Link copied, joining room" : "Start a conversation"}
         </button>
 
         <p className="text-center text-[12px] font-light text-stone-600 mt-4">
-          A private link is generated and copied to your clipboard
+          A private link is created and copied to your clipboard—ready to share with someone special
         </p>
         </div>
       </section>
@@ -83,9 +83,9 @@ export default function HomePage() {
         </p>
         <div className="space-y-6">
           {[
-            ["1", "Create a room", "Generates a secret link only you have"],
-            ["2", "Share the link", "Send it however you want — iMessage, WhatsApp, anything"],
-            ["3", "Connect instantly", "They click, you talk. No sign-up, no waiting."],
+            ["1", "Create a room", "A cozy little space just for you and your friend"],
+            ["2", "Share the link", "Send it however you like—text, email, or even carrier pigeon 🐦"],
+            ["3", "Connect instantly", "They join, you connect. No accounts, no fuss—just real conversation."],
           ].map(([num, title, desc]) => (
             <div key={num} className="flex items-start gap-4">
               <div className="w-7 h-7 rounded-full border border-stone-100 flex items-center justify-center shrink-0 mt-0.5 bg-stone-50">
@@ -110,7 +110,7 @@ export default function HomePage() {
           <section className="px-6 pt-8 pb-10 sm:px-8">
             <div className="max-w-4xl mx-auto w-full">
             <p className="text-[11px] font-light tracking-[0.18em] uppercase text-stone-500 mb-5">
-              Recent calls
+              Your conversations
             </p>
             <div className="space-y-2">
               {history.map((record) => (
@@ -121,7 +121,7 @@ export default function HomePage() {
                 >
                   <div>
                     <p className="text-[14px] font-normal text-stone-900 tabular-nums">
-                      {record.roomId.slice(0, 8)}…
+                      Conversation • {record.roomId.slice(0, 8)}…
                     </p>
                     <p className="text-[12px] font-light text-stone-600 mt-1">
                       {formatRelativeTime(record.startedAt)}
@@ -147,7 +147,7 @@ export default function HomePage() {
       {/* Footer */}
       <div className="mt-auto px-6 pb-safe-bottom pb-10 pt-6 sm:px-8">
         <p className="text-center text-[11px] font-light text-stone-500 max-w-4xl mx-auto">
-          End-to-end encrypted · P2P audio · No data stored
+          End-to-end encrypted · Private conversations · No data stored
         </p>
       </div>
     </main>
