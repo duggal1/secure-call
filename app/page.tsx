@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import {
-  generateRoomId,
+  createOrReuseActiveRoomId,
   getRoomUrl,
   getCallHistory,
   formatDuration,
@@ -24,7 +24,7 @@ export default function HomePage() {
   }, []);
 
   const handleCreate = useCallback(async () => {
-    const roomId = generateRoomId();
+    const roomId = createOrReuseActiveRoomId();
     const url = getRoomUrl(roomId);
     setPendingRoom(roomId);
     try {

@@ -22,6 +22,7 @@ const ICE_SERVERS: RTCIceServer[] = [
     credential: "openrelayproject",
   },
 ];
+const DISCONNECT_GRACE_MS = 10 * 60 * 1000;
 
 interface ChromiumAudioTrackConstraints extends MediaTrackConstraints {
   googEchoCancellation?: boolean;
@@ -199,6 +200,23 @@ export function useWebRTC({ onSendOffer, onSendAnswer, onSendIce }: UseWebRTCOpt
   const pendingIceCandidatesRef = useRef<RTCIceCandidateInit[]>([]);
   const pendingIceEndRef = useRef(false);
   const preConnectionIceCandidatesRef = useRef<(RTCIceCandidateInit | null)[]>([]);
+  const disconnectTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const clearDisconnectTimer = useCallback(() => {
+    if (!disconnectTimerRef.current) return;
+    clearTimeout(disconnectTimerRef.current);
+    disconnectTimerRef.current = null;
+  }, []);
+
+  const startDisconnectGracePeriod = useCallback(() => {
+    if (disconnectTimerRef.current) return;
+
+    setCallState((prev) => (prev === "connected" ? "connecting" : prev));
+    disconnectTimerRef.current = setTimeout(() => {
+      disconnectTimerRef.current = null;
+      setCallState("ended");
+    }, DISCONNECT_GRACE_MS);
+  }, []);
 
   const flushPendingIce = useCallback(async (pc: RTCPeerConnection) => {
     if (!pc.remoteDescription) return;
@@ -241,12 +259,23 @@ export function useWebRTC({ onSendOffer, onSendAnswer, onSendIce }: UseWebRTCOpt
     pc.onconnectionstatechange = () => {
       const s = pc.connectionState;
       console.log("[webrtc] connectionState →", s);
-      if (s === "connected" && !connectedRef.current) {
-        connectedRef.current = true;
+      if (s === "connected") {
+        clearDisconnectTimer();
+        if (!connectedRef.current) {
+          connectedRef.current = true;
+        }
         setCallState("connected");
       } else if (s === "failed") {
-        setCallState("error");
-      } else if (s === "disconnected" || s === "closed") {
+        try {
+          pc.restartIce();
+        } catch {
+          // Some browsers may reject restartIce in this state.
+        }
+        startDisconnectGracePeriod();
+      } else if (s === "disconnected") {
+        startDisconnectGracePeriod();
+      } else if (s === "closed") {
+        clearDisconnectTimer();
         setCallState("ended");
       }
     };
@@ -256,15 +285,23 @@ export function useWebRTC({ onSendOffer, onSendAnswer, onSendIce }: UseWebRTCOpt
     pc.oniceconnectionstatechange = () => {
       const s = pc.iceConnectionState;
       console.log("[webrtc] iceConnectionState →", s);
-      if ((s === "connected" || s === "completed") && !connectedRef.current) {
-        connectedRef.current = true;
+      if (s === "connected" || s === "completed") {
+        clearDisconnectTimer();
+        if (!connectedRef.current) {
+          connectedRef.current = true;
+        }
         setCallState("connected");
       } else if (s === "failed") {
-        setCallState("error");
+        try {
+          pc.restartIce();
+        } catch {
+          // Some browsers may reject restartIce in this state.
+        }
+        startDisconnectGracePeriod();
       } else if (s === "disconnected") {
-        // Don't immediately end — ICE can recover from brief disconnects
-        // Only end if connectionState also says closed
+        startDisconnectGracePeriod();
       } else if (s === "closed") {
+        clearDisconnectTimer();
         setCallState("ended");
       }
     };
@@ -280,7 +317,7 @@ export function useWebRTC({ onSendOffer, onSendAnswer, onSendIce }: UseWebRTCOpt
     };
 
     return pc;
-  }, [onSendIce]);
+  }, [onSendIce, clearDisconnectTimer, startDisconnectGracePeriod]);
 
   const requestMic = useCallback(async (): Promise<MediaStream | null> => {
     setCallState("requesting-mic");
@@ -423,6 +460,7 @@ export function useWebRTC({ onSendOffer, onSendAnswer, onSendIce }: UseWebRTCOpt
     pcRef.current?.close();
     pcRef.current = null;
     connectedRef.current = false;
+    clearDisconnectTimer();
     pendingIceCandidatesRef.current = [];
     pendingIceEndRef.current = false;
     preConnectionIceCandidatesRef.current = [];
@@ -431,14 +469,15 @@ export function useWebRTC({ onSendOffer, onSendAnswer, onSendIce }: UseWebRTCOpt
     setLocalStream(null);
     setRemoteStream(null);
     setCallState("ended");
-  }, []);
+  }, [clearDisconnectTimer]);
 
   useEffect(() => {
     return () => {
+      clearDisconnectTimer();
       pcRef.current?.close();
       localStreamRef.current?.getTracks().forEach((t) => t.stop());
     };
-  }, []);
+  }, [clearDisconnectTimer]);
 
   return {
     callState,
